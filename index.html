@@ -1,0 +1,453 @@
+<meta charset="utf-8">
+<title>Hero Builds</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: 'DD2 Mikado'; src: url(ui/mikado-bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'DD2 Mikado'; src: url(ui/mikado-black.woff2) format('woff2'); font-weight: 900; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #100e18;
+  --bg-2: #171424;
+  --card: #1e1a2e;
+  --card-2: #262139;
+  --panel: #221d33;
+  --line: #3a3352;
+  --line-soft: #2d2742;
+  --text: #ece7f6;
+  --muted: #a89fc0;
+  --faint: #7d7499;
+  --gold: #f2c14e;
+  --gold-soft: #f2c14e26;
+  --mods: #3f7d2a;
+  --mods-row: #2b4424;
+  --mods-row-2: #253b20;
+  --shards: #2f5fc4;
+  --shards-row: #233456;
+  --shards-row-2: #1f2e4c;
+  --accent: #b48cff;
+  --focus: #ffd866;
+  --chip: #2c2642;
+  --generic: #57c27a;
+  --specific: #e0a33a;
+  --head: 'DD2 Mikado', 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --body: 'Nunito', system-ui, sans-serif;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg) url(ui/stars.webp) repeat; background-size: 512px; color: var(--text);
+  font: 500 15px/1.4 var(--body); font-variant-numeric: tabular-nums;
+}
+.wrap {
+  max-width: 1320px; margin: 0 auto;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+}
+header.top {
+  position: relative; z-index: 5; background: linear-gradient(var(--bg) 82%, #100e1800);
+  padding: 14px 0 12px;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font: 900 30px/1 var(--head); margin: 0; letter-spacing: .5px; color: var(--gold); text-shadow: 0 2px 0 #00000080; }
+.meta { color: var(--muted); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.tabs { display: flex; gap: 4px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.tabs a {
+  font: 700 15px/1 var(--head); color: var(--muted); text-decoration: none; padding: 9px 16px; border-radius: 9px;
+}
+.tabs a[aria-current="page"] { background: linear-gradient(#4a3a7a, #34295a); color: var(--text); box-shadow: inset 0 0 0 1px #6c58a8; }
+.tabs a:hover { color: var(--text); }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+input[type=search], select {
+  font: 600 14px var(--body); color: var(--text); background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 12px; min-height: 40px;
+}
+input[type=search] { width: min(320px, 100%); }
+.controls .grow { flex: 1 1 200px; display: flex; }
+.controls .grow input { width: 100%; max-width: 360px; }
+.count { color: var(--faint); font-size: 13px; margin-left: auto; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* sprites */
+.ico { display: inline-block; flex: none; background-repeat: no-repeat; vertical-align: middle; }
+.slot { position: relative; display: inline-grid; place-items: center; flex: none; border: 6px solid transparent;
+  border-image: url(ui/slot-dark.webp) 42 fill / 6px stretch; border-radius: 6px; }
+.slot.gild { border-image: url(ui/slot-gilded.webp) 85 fill / 6px stretch; }
+
+/* hero card */
+.hero {
+  position: relative; margin: 18px 0 26px; padding: 18px 20px 20px; background: var(--card);
+  border-radius: 14px; box-shadow: 0 12px 30px #0000007a;
+}
+.hero::before {
+  content: ""; position: absolute; inset: -10px; pointer-events: none;
+  border: 34px solid transparent; border-image: url(ui/frame-ornate.webp) 102 90 102 90 / 34px 30px 34px 30px stretch;
+  opacity: .55;
+}
+.hero-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.portrait { border-radius: 50%; background: radial-gradient(#3b3160, #1a1628); box-shadow: 0 0 0 2px var(--gold), 0 4px 12px #0008; }
+.hname { font: 900 26px/1.05 var(--head); margin: 0; }
+.hclass { color: var(--muted); font-weight: 700; font-size: 14px; }
+.aim { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; background: var(--gold-soft);
+  border: 1px solid #f2c14e55; color: var(--gold); padding: 3px 10px 3px 6px; border-radius: 999px; font: 700 13px var(--head); }
+.abilities { display: flex; gap: 6px; margin-left: auto; }
+.abilities .ab { border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.hero-body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; margin-top: 16px; }
+.gear-grid { align-content: start; align-items: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; }
+.gear { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px; min-width: 0; }
+.ghead { display: flex; gap: 10px; align-items: center; }
+.gtitle { min-width: 0; }
+.gslot { font: 700 12px var(--head); text-transform: uppercase; letter-spacing: 1px; color: var(--faint); }
+.gname { font: 700 17px/1.2 var(--head); }
+.gname .any { color: var(--generic); }
+.gsub { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 999px; background: var(--chip); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.chip.set { background: #3a2a14; color: #ffcf7a; padding-left: 8px; }
+.chip.spec { background: #3a2a14; color: var(--specific); padding-left: 8px; }
+.chip.gen { background: #173323; color: var(--generic); padding-left: 8px; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.stat { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 2px 8px 2px 3px; font-size: 12.5px; font-weight: 700; }
+.stat b { font: 800 10px var(--body); color: var(--faint); letter-spacing: .5px; }
+/* horizontal scrolling only, as a last resort on very narrow screens; never an inner vertical scrollbar */
+.tscroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+table.ms { width: 100%; min-width: 280px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+table.ms col.cm { width: 44%; }
+table.ms th { font: 700 14px var(--head); color: #fff; padding: 5px 8px; text-align: center; }
+table.ms th.m { background: var(--mods); border-radius: 8px 0 0 0; }
+table.ms th.s { background: var(--shards); border-radius: 0 8px 0 0; }
+table.ms td { padding: 5px 8px; height: 40px; font-size: 13.5px; font-weight: 700; border-top: 1px solid #00000040; }
+table.ms td.m { background: var(--mods-row); }
+table.ms tr:nth-child(odd) td.m { background: var(--mods-row-2); }
+table.ms td.s { background: var(--shards-row); }
+table.ms tr:nth-child(odd) td.s { background: var(--shards-row-2); }
+.cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.cell .nm { flex: 1; min-width: 0; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
+.sh { position: relative; flex: none; display: inline-flex; }
+.sh .lvl { position: absolute; z-index: 2; right: -7px; bottom: -4px; font-size: 10.5px; padding: 0 4px; line-height: 15px; box-shadow: 0 0 0 1px #000a; }
+/* gilded shard: the game's GildedFrameLayerTex (UI_OLInventory.Art.Frames.ItemIconGildedFrame) laid over the icon */
+.sh.gild::after { content: ""; position: absolute; z-index: 1; inset: -3px; pointer-events: none;
+  background: url(ui/slot-gilded.webp) center / 100% 100% no-repeat; }
+.q { flex: none; display: inline-block; background-repeat: no-repeat; filter: drop-shadow(0 1px 1px #0008); }
+.lvl { flex: none; font: 800 11.5px/1.3 var(--body); color: #c9d6ff; background: #0f1a33; border-radius: 6px; padding: 2px 5px; }
+.lvl.max { color: #ffe7a6; background: #3a2a0c; }
+.shard-ico { flex: none; border-radius: 5px; }
+.badge { flex: none; filter: drop-shadow(0 1px 1px #0009); }
+.why { font-size: 12px; color: var(--muted); margin-top: 6px; }
+aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; }
+.panel h3 { font: 700 15px var(--head); color: var(--gold); margin: 0 0 8px; letter-spacing: .3px; }
+.prow { display: flex; gap: 10px; align-items: center; }
+.pname { font: 700 16px/1.2 var(--head); }
+.small { font-size: 12.5px; color: var(--muted); }
+.line { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13.5px; font-weight: 700; }
+.desc { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.get { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #173323; color: #9de3b2; font-weight: 800; font-size: 13.5px; }
+.req { font: 700 17px/1.2 var(--head); color: var(--generic); }
+.note { font-size: 12px; color: var(--faint); margin-top: 3px; }
+.note b { color: var(--muted); font-weight: 700; }
+.ab-name { font: 700 15px/1.2 var(--head); }
+.sub-h { font: 700 11.5px var(--head); text-transform: uppercase; letter-spacing: 1px; color: var(--faint); margin: 10px 0 0; }
+.bonus { margin-top: 6px; font-size: 13px; }
+.bonus b { color: var(--gold); font-family: var(--head); }
+.tw-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.tw-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text); background: var(--bg-2);
+  border: 1px solid var(--line-soft); border-radius: 10px; padding: 4px 10px 4px 4px; font-weight: 700; font-size: 13px; }
+.tw-link:hover { border-color: var(--accent); }
+
+/* towers view */
+.cls-head { display: flex; align-items: center; gap: 14px; margin: 26px 0 8px; }
+.cls-head h2 { font: 900 24px var(--head); margin: 0; }
+.tw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 16px; }
+.tower { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 10px 24px #0006; min-width: 0; scroll-margin-top: 150px; }
+.tower.flash { box-shadow: 0 0 0 3px var(--gold), 0 10px 24px #0006; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.tname { font: 900 19px/1.1 var(--head); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.tag { font: 700 11.5px var(--body); color: #d9ccff; background: #3a2f5e; border-radius: 6px; padding: 1px 7px; }
+.relic { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.use { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; }
+.use p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+.use p b { color: var(--text); }
+.used { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.used .n { display: inline-block; background: var(--gold-soft); color: var(--gold); border-radius: 999px; padding: 1px 8px; font-weight: 800; margin-right: 4px; }
+.empty { text-align: center; color: var(--muted); padding: 60px 0; }
+[hidden] { display: none !important; }
+
+@media (min-width: 760px) {
+  header.top { position: sticky; top: 0; }
+}
+@media (max-width: 980px) {
+  .hero-body { grid-template-columns: minmax(0, 1fr); }
+  .abilities { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 24px; }
+  .hero { padding: 14px 12px 14px; }
+  .hero::before { inset: -6px; border-width: 22px; border-image-width: 22px 20px 22px 20px; }
+  .hname { font-size: 21px; }
+  .gear { padding: 10px; }
+  .count { margin-left: 0; width: 100%; }
+  .tabs a { padding: 9px 12px; }
+  table.ms td { padding: 5px 6px; }
+  .cell { gap: 6px; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Hero Builds</h1><span class="meta" id="meta">loading…</span></div>
+    <div class="controls">
+      <nav class="tabs" aria-label="Views">
+        <a href="#heroes" id="tab-heroes">Heroes</a>
+        <a href="#towers" id="tab-towers">Towers</a>
+      </nav>
+      <div class="field grow"><label for="q">Search</label><input type="search" id="q" placeholder="Search hero, item, mod, shard, tower…" autocomplete="off"></div>
+      <div class="field"><label for="cls">Class</label><select id="cls"><option value="">All classes</option></select></div>
+      <div class="field"><label for="aim">Stat focus</label><select id="aim"><option value="">Any stat focus</option></select></div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </header>
+  <main>
+    <section id="view-heroes" aria-label="Heroes"></section>
+    <section id="view-towers" aria-label="Towers" hidden></section>
+    <p class="empty" id="empty" hidden>Nothing matches.</p>
+  </main>
+</div>
+
+<script>
+(async function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let data, sprites;
+  try {
+    [data, sprites] = await Promise.all([fetch('builds.json').then((r) => r.json()), fetch('sprites/sprites.json').then((r) => r.json())]);
+  } catch (e) {
+    $('#meta').textContent = 'Could not load builds.json';
+    return;
+  }
+  const S = data.stats;
+
+  function ico(id, size, cls = '', title = '') {
+    const p = id && sprites.icons[id];
+    const t = title ? ` title="${esc(title)}" aria-label="${esc(title)}" role="img"` : ' aria-hidden="true"';
+    if (!p) return `<span class="ico ${cls}" style="width:${size}px;height:${size}px"${t}></span>`;
+    const sh = sprites.sheets[p[0]];
+    return `<span class="ico ${cls}"${t} style="width:${size}px;height:${size}px;background-image:url(${sh.file});` +
+      `background-size:${sh.cols * size}px ${sh.rows * size}px;background-position:-${p[1] * size}px -${p[2] * size}px"></span>`;
+  }
+  const statName = (id) => (S[id] ? S[id].name : `stat ${id}`);
+  const statIco = (id, size = 22) => ico(S[id] && S[id].icon, size, '', statName(id));
+  const KIND = { primary: 'P', secondary: 'S', tertiary: 'T' };
+  function statChips(stats) {
+    return `<div class="stats">${stats.map((s) => `<span class="stat" title="${esc(s.kind)} stat">${statIco(s.stat, 22)}${esc(statName(s.stat))}` +
+      `${s.value != null && s.value > 0 ? ` <span class="small">${Math.round(s.value)}</span>` : ''} <b>${KIND[s.kind] || ''}</b></span>`).join('')}</div>`;
+  }
+  // the game's mod quality indicator (HeroManagerResources.PassiveIndicatorIcons[int(quality * 0.1)])
+  const QI = sprites.quality, QW = 13, QH = 26;
+  function q(m) {
+    const i = Math.max(0, Math.min(QI.count - 1, m.q));
+    const t = `Mod quality ${m.q}/10 (roll ${m.quality}%), passive tier ${m.tier}`;
+    return `<span class="q" role="img" title="${t}" aria-label="${t}" style="width:${QW}px;height:${QH}px;background-image:url(${QI.file});` +
+      `background-size:${QI.count * QW}px ${QH}px;background-position:-${i * QW}px 0"></span>`;
+  }
+  function modShardTable(mods, shards) {
+    const n = Math.max(mods.length, shards.length, 3);
+    let rows = '';
+    for (let i = 0; i < n; i++) {
+      const m = mods[i], s = shards[i];
+      rows += '<tr><td class="m">' + (m ? `<div class="cell" title="${esc(m.desc || m.name)}">${q(m)}<span class="nm">${esc(m.name)}</span></div>` : '') + '</td>' +
+        '<td class="s">' + (s ? `<div class="cell" title="${esc((s.desc || s.name) + ` | level ${s.level}/${s.max}${s.gilded ? ', gilded' : ''} | ${s.tierLabel}`)}">` +
+          `<span class="sh${s.gilded ? ' gild' : ''}">` + ico(s.icon, 28, 'shard-ico', s.gilded ? 'gilded shard' : '') +
+          `<span class="lvl${s.level >= s.max ? ' max' : ''}" title="Shard level ${s.level} of ${s.max}">${s.level}</span></span><span class="nm">${esc(s.name)}</span>` +
+          ico(s.badge, 26, 'badge', s.tierLabel) + '</div>' : '') + '</td></tr>';
+    }
+    return `<div class="tscroll"><table class="ms" lang="en"><colgroup><col class="cm"><col class="cs"></colgroup><thead><tr><th class="m" scope="col">Mods</th><th class="s" scope="col">Shards</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  function supercharge(sc) {
+    return sc ? `<span class="chip" title="Supercharged ${sc.count}/5 (+${sc.bonus} to primary and secondary roll)">${ico(data.meta.supercharge, 18)}${sc.count}/5</span>` : '';
+  }
+  function gearBlock(g) {
+    const w = g.weapon;
+    let title = esc(g.name), extra = '';
+    if (w) {
+      title = w.generic ? `<span class="any">Any ${esc(w.class)}</span>` : esc(g.name);
+      const shot = w.shot ? `<span class="chip" title="Shot type">${ico(w.shot.icon, 18)}${esc(w.shot.name)}</span>` : '';
+      const kind = w.generic ? `<span class="chip gen" title="Common ${esc(w.class.toLowerCase())} roll: any ${esc(w.class.toLowerCase())}${w.shot ? ' with this shot type' : ''} works">Generic</span>`
+        : `<span class="chip spec" title="${esc(w.why.join('; '))}">Specific</span>`;
+      extra = `${kind}${shot}`;
+      if (w.generic) extra += `<span>here: ${esc(g.name)}</span>`;
+    }
+    const set = g.set ? `<span class="chip set">${esc(g.set)}</span>` : '';
+    const el = g.element ? `<span class="chip">${ico(g.element.icon, 16)}${esc(g.element.name)}</span>` : '';
+    return `<article class="gear">
+      <div class="ghead">
+        <span class="slot">${ico(g.icon, 52, '', g.name)}</span>
+        <div class="gtitle"><div class="gslot">${esc(g.slot)}${w && !w.generic ? '' : ''}</div><div class="gname">${title}</div>
+          <div class="gsub">${extra}${set}${el}${supercharge(g.supercharge)}${g.chaosIcon ? ico(g.chaosIcon, 20, 'badge', g.chaos || '') : ''}<span>${esc(g.rarity)}${g.upgrade ? ' +' + g.upgrade : ''}</span></div>
+        </div>
+      </div>
+      ${statChips(g.stats)}
+      ${modShardTable(g.mods, g.shards)}
+      ${w && !w.generic ? `<div class="why">Specific because: ${esc(w.why.join('; '))}</div>` : ''}
+    </article>`;
+  }
+  function panelRing(r) {
+    if (!r) return '';
+    return `<section class="panel"><h3>Ring</h3><div class="prow"><span class="slot">${ico(r.icon, 44, '', r.name)}</span>
+      <div><div class="pname">${esc(r.name)}</div><div class="gsub">${supercharge(r.supercharge)}${r.upgrade ? `<span>+${r.upgrade}</span>` : ''}</div></div></div>
+      ${statChips(r.stats)}
+      ${r.mods.map((m) => `<div class="line" title="${esc(m.desc || '')}">${q(m)}${esc(m.name)}</div><div class="desc">${esc(m.desc || '')}</div>`).join('')}</section>`;
+  }
+  function panelPet(p) {
+    if (!p) return '';
+    const r = p.require || { label: p.generic, except: [], also: [] }, a = p.ability;
+    const st = p.stats.map((s) => `<span class="stat" title="${esc(s.kind)} stat">${statIco(s.stat, 20)}${esc(statName(s.stat))} <b>${KIND[s.kind] || ''}</b></span>`).join('');
+    const notes = (r.also.length ? `<div class="note"><b>Also:</b> any ${esc(r.also.join(' / '))}</div>` : '') +
+      (r.except.length ? `<div class="note"><b>Except:</b> ${esc(r.except.join(', '))}</div>` : '');
+    return `<section class="panel"><h3>Pet</h3><div class="prow"><span class="slot">${ico(p.headIcon, 44, '', a.name)}</span>
+      <div><div class="req" title="Pets whose ability pool contains ${esc(a.name)}">${esc(r.label)}</div>${notes}</div></div>
+      <div class="sub-h">Ability</div>
+      <div class="line">${ico(a.icon, 30, 'ab', a.name)}<span class="ab-name" title="${esc(a.gameName && a.gameName !== a.name ? 'In game: ' + a.gameName : a.name)}">${esc(a.name)}</span>${a.cooldown ? ` <span class="small">${a.cooldown}s cooldown</span>` : ''}</div>
+      ${a.desc ? `<div class="desc">${esc(a.desc)}</div>` : ''}
+      <div class="sub-h">Stats to aim for</div>
+      <div class="stats">${st}</div>
+      <div class="note">here: ${esc(p.name)}</div></section>`;
+  }
+  function panelScroll(s) {
+    if (!s) return '';
+    return `<section class="panel"><h3>Scroll</h3><div class="prow"><span class="slot">${ico(s.icon, 40, '', 'Scroll')}</span><div><div class="pname">${esc(s.name)}</div><div class="gsub"><span class="chip gen" title="Any scroll works; only its stats and passives matter${s.look ? ' (here: ' + esc(s.look) + ')' : ''}">Generic</span></div></div></div>
+      ${statChips(s.stats)}
+      ${s.passives.map((m) => `<div class="line" title="${esc(m.desc || '')}">${q(m)}${esc(m.name)}</div>${m.desc ? `<div class="desc">${esc(m.desc)}</div>` : ''}`).join('')}</section>`;
+  }
+  function panelSets(sets) {
+    if (!sets.length) return '';
+    return `<section class="panel"><h3>${sets.length > 1 ? 'Set bonuses' : 'Set bonus'}</h3>${sets.map((s) => `<div class="pname">${esc(s.name)} <span class="small">(${s.pieces.length} worn)</span></div>` +
+      s.bonuses.map((b) => `<div class="bonus"><b>${b.pieces}${b.pieces === 1 ? ' piece' : ' pieces'}:</b> ${esc(b.desc || '')}</div>`).join('')).join('<hr style="border:0;border-top:1px solid var(--line-soft);margin:10px 0">')}</section>`;
+  }
+  const towerById = Object.fromEntries(data.towers.map((t) => [t.id, t]));
+  function panelTowers(h) {
+    if (!h.towers.length) return '';
+    return `<section class="panel"><h3>Towers</h3><div class="tw-links">${h.towers.map((id) => {
+      const t = towerById[id];
+      const nm = t.tower ? t.tower.name : `Relic slot ${t.heroes.find((x) => x.index === h.index)?.slot ?? ''}`;
+      return `<a class="tw-link" href="#towers" data-tower="${id}">${ico(t.tower && t.tower.icon, 30)}${esc(nm)}</a>`;
+    }).join('')}</div></section>`;
+  }
+  function heroCard(h) {
+    const ab = h.abilities.map((a) => ico(a.icon, 38, 'ab', a.name + (a.tip ? ': ' + a.tip : ''))).join('');
+    const aim = h.aim;
+    const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
+      `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
+    return `<article class="hero" id="hero-${h.index}">
+      <div class="hero-head">
+        ${ico(h.classIcon, 72, 'portrait', h.class)}
+        <div><h2 class="hname">${esc(h.name)}</h2><div class="hclass">${esc(h.class)} · level ${h.level}</div>${aimChip}</div>
+        <div class="abilities" aria-label="Abilities">${ab}</div>
+      </div>
+      <div class="hero-body">
+        <div class="gear-grid">${h.gear.map(gearBlock).join('')}</div>
+        <aside class="side">
+          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelSets(h.sets)}
+          ${h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : ''}
+          ${panelTowers(h)}
+        </aside>
+      </div>
+    </article>`;
+  }
+  function towerCard(t) {
+    const r = t.relic, tw = t.tower;
+    const heroes = t.heroes.map((x) => x.name);
+    const relicHead = r ? `<div class="relic" title="${esc(r.type)} (${esc(r.rarity)})">${ico(r.icon, 44, '', r.type)}` +
+      `${r.stats.map((s) => statIco(s.stat, 24)).join('')}</div>` : '';
+    return `<article class="tower" id="tw-${t.id}">
+      <div class="thead">
+        <span class="slot">${ico(tw && tw.icon, 44, '', tw ? tw.name : 'relic')}</span>
+        <div><div class="tname">${esc(tw ? tw.name : 'Relic (no defense)')}</div><div class="tags">${(tw ? tw.tags : []).map((x) => `<span class="tag">${esc(x)}</span>`).join('')}${r ? `<span class="tag" style="background:#2c3c22;color:#cdeeb4">${esc(r.type)}</span>` : ''}</div></div>
+        ${relicHead}
+      </div>
+      ${r ? statChips(r.stats) + modShardTable(r.mods, r.shards) : '<p class="small">No relic in this slot.</p>'}
+      ${tw && (tw.tip || tw.short) ? `<div class="use">${ico(tw.art, 56, '', tw.name)}<p><b>Use:</b> ${esc(tw.short || '')} ${esc(tw.tip || '')}</p></div>` : ''}
+      <div class="used"><span class="n">${heroes.length}</span>${heroes.length > 1 ? 'heroes use this exact setup: ' : 'used by '}${esc(heroes.join(', '))}${r && r.supercharge ? ' · ' + supercharge(r.supercharge) : ''}</div>
+    </article>`;
+  }
+
+  // ---- render
+  const heroes = data.heroes;
+  $('#meta').textContent = `${data.meta.heroes} heroes · ${data.meta.towerBuilds} tower setups over ${data.meta.towerSlots} slots · save v${data.meta.saveVersion}, game build ${data.meta.gameBuild}`;
+  const classes = [...new Set(heroes.map((h) => h.class))];
+  $('#cls').insertAdjacentHTML('beforeend', classes.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(''));
+  const aims = [...new Set(heroes.map((h) => h.aim.label))].sort();
+  $('#aim').insertAdjacentHTML('beforeend', aims.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(''));
+
+  const hv = $('#view-heroes');
+  hv.innerHTML = heroes.map(heroCard).join('');
+  const heroEls = heroes.map((h) => document.getElementById('hero-' + h.index));
+  const heroText = heroes.map((h) => [h.name, h.class, h.aim.label, h.desc, h.pet && h.pet.require && h.pet.require.label, h.pet && h.pet.ability.name, h.ring && h.ring.name,
+    h.scroll && h.scroll.passives.map((m) => m.name).join(' '), ...h.gear.flatMap((g) => [g.name, g.set, g.weapon && g.weapon.label, ...g.mods.map((m) => m.name), ...g.shards.map((s) => s.name)]),
+    ...h.towers.map((id) => towerById[id].tower && towerById[id].tower.name)].filter(Boolean).join(' ').toLowerCase());
+
+  const tvw = $('#view-towers');
+  const byClass = new Map();
+  for (const t of data.towers) {
+    const c = t.heroes[0].class;
+    if (!byClass.has(c)) byClass.set(c, []);
+    byClass.get(c).push(t);
+  }
+  const clsIcon = Object.fromEntries(heroes.map((h) => [h.class, h.classIcon]));
+  let th = '';
+  for (const c of classes) {
+    const list = (byClass.get(c) || []).sort((a, b) => a.heroes[0].slot - b.heroes[0].slot || b.heroes.length - a.heroes.length);
+    if (!list.length) continue;
+    th += `<section class="tw-class" data-class="${esc(c)}"><div class="cls-head">${ico(clsIcon[c], 52, 'portrait', c)}<h2>${esc(c)} Towers</h2></div><div class="tw-grid">${list.map(towerCard).join('')}</div></section>`;
+  }
+  tvw.innerHTML = th;
+  const towerEls = data.towers.map((t) => ({ t, el: document.getElementById('tw-' + t.id),
+    text: [t.tower && t.tower.name, t.relic && t.relic.type, ...(t.tower ? t.tower.tags : []), ...t.heroes.map((x) => x.name + ' ' + x.class),
+      ...(t.relic ? [...t.relic.mods.map((m) => m.name), ...t.relic.shards.map((s) => s.name)] : [])].filter(Boolean).join(' ').toLowerCase() }));
+  const sectionEls = [...tvw.querySelectorAll('.tw-class')];
+
+  function view() { return location.hash === '#towers' ? 'towers' : 'heroes'; }
+  function apply() {
+    const v = view(), needle = $('#q').value.trim().toLowerCase(), cls = $('#cls').value, aim = $('#aim').value;
+    const terms = needle.split(/\s+/).filter(Boolean);
+    hv.hidden = v !== 'heroes'; tvw.hidden = v !== 'towers';
+    $('#tab-heroes').setAttribute('aria-current', v === 'heroes' ? 'page' : 'false');
+    $('#tab-towers').setAttribute('aria-current', v === 'towers' ? 'page' : 'false');
+    $('#aim').parentElement.hidden = v !== 'heroes';
+    let n = 0;
+    if (v === 'heroes') {
+      heroes.forEach((h, i) => {
+        const ok = (!cls || h.class === cls) && (!aim || h.aim.label === aim) && terms.every((t) => heroText[i].includes(t));
+        heroEls[i].hidden = !ok; if (ok) n++;
+      });
+      $('#count').textContent = `${n} of ${heroes.length} heroes`;
+    } else {
+      for (const x of towerEls) {
+        const ok = (!cls || x.t.heroes.some((h) => h.class === cls)) && terms.every((t) => x.text.includes(t));
+        x.el.hidden = !ok; if (ok) n++;
+      }
+      sectionEls.forEach((s) => { s.hidden = !s.querySelector('.tower:not([hidden])'); });
+      $('#count').textContent = `${n} of ${data.towers.length} tower setups`;
+    }
+    $('#empty').hidden = n > 0;
+  }
+  window.addEventListener('hashchange', () => { apply(); window.scrollTo(0, 0); });
+  ['input', 'change'].forEach((ev) => { $('#q').addEventListener(ev, apply); $('#cls').addEventListener(ev, apply); $('#aim').addEventListener(ev, apply); });
+  hv.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-tower]');
+    if (!a) return;
+    e.preventDefault();
+    $('#q').value = ''; $('#cls').value = '';
+    if (location.hash !== '#towers') history.pushState(null, '', '#towers');
+    apply();
+    const el = document.getElementById('tw-' + a.dataset.tower);
+    el.scrollIntoView({ block: 'start' });
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+  });
+  window.addEventListener('popstate', apply);
+  apply();
+})();
+</script>
