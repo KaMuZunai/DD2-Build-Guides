@@ -295,7 +295,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     return `<span class="slot${cls ? ' ' + cls : ''}"${level ? ` style="--t:${level}"` : ''}>${inner}</span>`;
   }
   const tierLevel = (i) => (i >= 0 ? Math.min(8, i + 1) : 0);
-  const petLevel = (p) => (p && p.rarityIndex != null ? Math.min(8, p.rarityIndex + 3) : 0);
+  // pets: always shown as Legendary (rarity index 3), whatever rarity the example pet in the save has (user 2026-12-11)
+  const petLevel = (p) => (p ? 3 + 3 : 0);
   const statIco = (id, size = 22) => ico(S[id] && S[id].icon, size, '', statName(id));
   const KIND = { primary: 'P', secondary: 'S', tertiary: 'T' };
   function statChips(stats) {
