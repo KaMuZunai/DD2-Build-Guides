@@ -422,7 +422,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       ${a.same ? `<div class="note">${esc(a.same)}</div>` : ''}
       <div class="sub-h">Stats to aim for</div>
       <div class="stats">${st}</div>
-      <div class="note">here: ${esc(p.name)}${p.rarity ? ` (${esc(p.rarity)})` : ''}</div></section>`;
+      </section>`;
   }
   function panelScroll(s) {
     if (!s) return '';
