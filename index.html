@@ -340,7 +340,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       if (!w.generic) below += `<div class="why">Specific because: ${esc(w.why.join('; '))}</div>`;
     }
     const set = g.set ? `<span class="chip set">${esc(g.set)}</span>` : '';
-    const el = g.element ? `<span class="chip">${ico(g.element.icon, 16)}${esc(g.element.name)}</span>` : '';
+    // like the game's item card: only real elements have an icon (HeroManagerResources.ElementalIcons has none for Physical / Magical)
+    const el = g.element && g.element.icon ? `<span class="chip">${ico(g.element.icon, 16)}${esc(g.element.name)}</span>` : '';
     return `<article class="gear">
       <div class="ghead">
         ${slot(ico(g.icon, 52, '', g.name), tierLevel(g.tierIndex))}
