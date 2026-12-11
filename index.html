@@ -328,7 +328,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       // melee: the in-game card shows the stance (weight) and, for polearms only, the secondary attack's rate and
       // projectile count; the swing speed bonus is a hidden stat. Off-hand weapons of dual-wielders: nothing (any works)
       const shot = !w.shot ? ''
-        : w.ranged ? `<span class="chip" title="Shot type${w.shot.rate ? `: ${w.shot.rate}/s (fire interval ${w.shot.interval}s)` : ''}">${ico(w.shot.icon, 18)}${esc(w.shot.name)}</span>`
+        : w.ranged ? `<span class="chip" title="Shot type${w.shot.rate ? `: ${w.shot.rate}/s (fire interval ${w.shot.interval}s)` : ''}">${ico(w.shot.icon, 18)}${w.shot.rate ? w.shot.rate + '/s ' : ''}${esc(w.shot.name)}</span>`
         : w.class === 'Polearm' && w.shot.rate ? `<span class="chip" title="Secondary attack: ${esc(w.shot.name)}, ${w.shot.rate}/s (interval ${w.shot.interval}s), ${w.shot.projectiles} projectile(s)">${ico(w.shot.icon, 18)}${w.shot.rate}/s · ×${w.shot.projectiles}</span>` : '';
       // swords and lava arms show their attack speed bonus in game (polearms / daggers keep it hidden)
       const spdPct = w.speed && (w.class === 'Sword' || w.class === 'Lava Arm') && w.speed.pct ? ` · +${w.speed.pct}%` : '';
