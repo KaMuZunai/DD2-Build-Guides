@@ -165,7 +165,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .abl-grid + .sub-h { margin-top: 12px; margin-bottom: 8px; }
 .abl { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .abl figcaption { font-size: 10.5px; line-height: 1.15; color: var(--muted); text-align: center; font-weight: 700; }
-.tw-links { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 8px; }
+.tw-links { display: grid !important; grid-template-columns: 1fr; gap: 6px; }
 .tw-link { display: flex !important; min-width: 0; padding: 5px 8px 5px 5px !important; }
 .twt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .twt b { font-size: 13px; }
@@ -438,8 +438,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
       `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
     // layout (user 2026-12-11): left = gear (armor 2x2, weapon(s)); the set bonus fills the free cell next to a lone
-    // weapon, or stretches full width under two weapons; description and towers side by side close the left column.
-    // Right = abilities, ring, pet, scroll.
+    // weapon, or stretches full width under two weapons; the description closes the left column (full width).
+    // Right = abilities, ring, pet, scroll, towers.
     const odd = h.gear.length % 2 === 1;
     const sets = panelSets(h.sets, 'setpanel');
     const desc = h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : '';
@@ -452,11 +452,11 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
         <div class="core">
           <div class="colhead">Hero gear &amp; build core</div>
           <div class="gear-grid">${h.gear.map(gearBlock).join('')}${odd ? sets : ''}</div>
-          ${odd ? '' : sets}${desc || h.towers.length ? `<div class="core-foot">${desc}${panelTowers(h)}</div>` : ''}
+          ${odd ? '' : sets}${desc}
         </div>
         <aside class="side">
           <div class="colhead">Complements &amp; synergies</div>
-          ${abPanel}${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}
+          ${abPanel}${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelTowers(h)}
         </aside>
       </div>
     </article>`;
