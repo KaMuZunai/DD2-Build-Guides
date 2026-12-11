@@ -404,10 +404,15 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       ${statChips(r.stats)}
       ${r.mods.map((m) => `<div class="line" title="${esc(m.desc || '')}">${q(m)}${esc(m.name)}</div><div class="desc">${esc(m.desc || '')}</div>`).join('')}</section>`;
   }
+  const elName = (n) => (n === 'Frost' ? 'Water' : n);
   function panelPet(p) {
     if (!p) return '';
     const r = p.require || { label: '', except: [], also: [] }, a = p.ability;
-    const st = p.stats.map((s) => `<span class="stat" title="${esc(s.kind)} stat">${statIco(s.stat, 20)}${esc(statName(s.stat))} <b>${KIND[s.kind] || ''}</b></span>`).join('');
+    // Pet Damage (stat 44) shows the required element's icon, as the game's pet card does
+    const de = p.damageElement;
+    const st = p.stats.map((s) => s.stat === 44 && de && de.icon
+      ? `<span class="stat" title="${esc(s.kind)} stat; ${esc(elName(de.name))} element pet">${ico(de.icon, 20, '', elName(de.name))}${esc(statName(s.stat))} <b>${KIND[s.kind] || ''}</b></span>`
+      : `<span class="stat" title="${esc(s.kind)} stat">${statIco(s.stat, 20)}${esc(statName(s.stat))} <b>${KIND[s.kind] || ''}</b></span>`).join('');
     const notes = (r.also.length ? `<div class="note"><b>Also:</b> ${esc(r.also.join(' / '))}</div>` : '') +
       (r.except.length ? `<div class="note"><b>Except:</b> ${esc(r.except.join(', '))}</div>` : '') +
       (r.looks && r.looks.length ? `<div class="note"><b>Any look:</b> also ${esc(r.looks.join(', '))}</div>` : '');
