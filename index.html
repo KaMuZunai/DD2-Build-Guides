@@ -417,10 +417,10 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const aim = h.aim;
     const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
       `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
-    // description, set bonuses and towers: in the gear grid's free cell next to a lone weapon (odd number of gear
-    // cards), else at the bottom of the side column
+    // description and towers: in the gear grid's free cell next to a lone weapon (odd number of gear cards), else at
+    // the bottom of the side column; set bonuses always stay in the side column
     const extra = `${h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : ''}` +
-      panelSets(h.sets) + panelTowers(h);
+      panelTowers(h);
     const odd = h.gear.length % 2 === 1;
     return `<article class="hero" id="hero-${h.index}">
       <div class="hero-head">
@@ -431,7 +431,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       <div class="hero-body">
         <div class="gear-grid">${h.gear.map(gearBlock).join('')}${odd ? `<div class="gear-extra">${extra}</div>` : ''}</div>
         <aside class="side">
-          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${odd ? '' : extra}
+          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelSets(h.sets)}${odd ? '' : extra}
         </aside>
       </div>
     </article>`;
