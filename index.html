@@ -155,7 +155,12 @@ table.ms tr:nth-child(odd) td.s { background: var(--shards-row-2); }
 aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .core { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .colhead { font: 800 13px var(--head); text-transform: uppercase; letter-spacing: 1.2px; color: var(--text); opacity: .85; }
-.setpanel { background: linear-gradient(160deg, #3a2f14, #2a2414 60%, var(--panel)); border-color: #f2c14e66; }
+.panel.setpanel { background: linear-gradient(180deg, #54421c, #3d3015 70%, #352a13); border: 1.5px solid #c9a24a; box-shadow: inset 0 1px 0 #f2c14e33; }
+.gear-grid > .setpanel { align-self: stretch; }
+.setpanel h3 { text-transform: uppercase; letter-spacing: 1px; font-size: 14px; }
+.setpanel .pname { color: #fff3d6; }
+.setpanel .bonus { color: #f1e6cc; }
+.setpanel .bonus b { color: #8fe07a; }
 .abilities { display: flex; flex-direction: column; gap: 6px; margin-left: auto; background: var(--panel); border: 1px solid var(--line-soft);
   border-radius: 12px; padding: 8px 12px 6px; }
 .abilities .colhead { color: var(--gold); font-size: 11.5px; }
