@@ -232,6 +232,23 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 }
 /* touch screens: phones show the page at desktop width (no viewport tag, as the user prefers), so the sticky top
    bar is scaled down with it; make its controls about twice as big there */
+/* tooltips (#tip, script at the end): instant, game-panel look, tap to show on touch screens */
+#tip { position: fixed; z-index: 1000; left: 0; top: 0; max-width: min(340px, calc(100vw - 16px)); padding: 8px 12px 9px;
+  background: linear-gradient(180deg, #2e2747, #1c1729); border: 1px solid #6b5a9a; border-radius: 10px;
+  box-shadow: 0 10px 28px #000a, inset 0 1px 0 #ffffff1a; color: var(--text); font: 700 13.5px/1.4 var(--body);
+  pointer-events: none; animation: tipin .08s ease-out; }
+#tip[hidden] { display: none; }
+#tip .sub { color: var(--muted); font-weight: 600; font-size: 12.5px; margin-top: 4px; padding-top: 4px; border-top: 1px solid #ffffff14; }
+#tip::after { content: ''; position: absolute; left: var(--ax, 50%); bottom: -6px; width: 10px; height: 10px; margin-left: -6px;
+  background: #1c1729; border: solid #6b5a9a; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+#tip.below::after { bottom: auto; top: -6px; background: #2e2747; transform: rotate(225deg); }
+@keyframes tipin { from { opacity: 0; transform: translateY(3px); } }
+@media (pointer: coarse) {
+  #tip { max-width: min(620px, calc(100vw - 24px)); padding: 14px 20px 16px; border-radius: 16px; font-size: 26px; border-width: 2px; }
+  #tip .sub { font-size: 23px; margin-top: 8px; padding-top: 8px; }
+  #tip::after { width: 18px; height: 18px; margin-left: -10px; bottom: -10px; border-width: 0 2px 2px 0; }
+  #tip.below::after { top: -10px; }
+}
 @media (pointer: coarse) {
   header.top { padding: 18px 22px 20px; }
   h1 { font-size: 46px; }
@@ -588,5 +605,56 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   });
   window.addEventListener('popstate', apply);
   apply();
+})();
+
+// Tooltips: every title="" becomes an instant, styled tooltip (the native one waits ~1s and never shows on phones).
+// Hover shows it with a mouse; on touch screens a tap shows it and a tap elsewhere hides it (links still work).
+// " | " in a title starts a muted second line.
+(() => {
+  const tip = document.createElement('div');
+  tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+  document.body.appendChild(tip);
+  let cur = null, touch = false;
+  const tipOf = (el) => {
+    const t = el.getAttribute('title');
+    if (t !== null) { el.removeAttribute('title'); if (t.trim()) el.dataset.tip = t; }
+    return el.dataset.tip;
+  };
+  const find = (n) => {
+    for (; n && n.nodeType === 1 && n !== document.body; n = n.parentElement)
+      if ((n.hasAttribute('title') || n.dataset.tip) && tipOf(n)) return n;
+    return null;
+  };
+  const show = (el) => {
+    tip.replaceChildren(...el.dataset.tip.split(' | ').map((p, i) => {
+      const d = document.createElement('div'); d.textContent = p; if (i) d.className = 'sub'; return d;
+    }));
+    tip.hidden = false; cur = el;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, m = 8, gap = touch ? 16 : 10;
+    const x = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - m));
+    let y = r.top - h - gap, below = y < m;
+    if (below) y = r.bottom + gap;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    tip.classList.toggle('below', below);
+    tip.style.setProperty('--ax', Math.max(14, Math.min(r.left + r.width / 2 - x, w - 14)) + 'px');
+  };
+  const hide = () => { tip.hidden = true; cur = null; };
+  document.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; }, true);
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    touch = false;
+    const el = find(e.target);
+    if (el) { if (el !== cur) show(el); } else if (cur) hide();
+  });
+  document.documentElement.addEventListener('pointerleave', hide);
+  document.addEventListener('click', (e) => {
+    if (!touch) return;
+    const el = find(e.target);
+    if (!el || el.closest('a, button, select, input, label, summary')) { hide(); return; }
+    if (el === cur) hide(); else show(el);
+  });
+  addEventListener('scroll', () => { if (cur) hide(); }, { passive: true });
+  addEventListener('resize', hide);
+  addEventListener('hashchange', hide);
 })();
 </script>
