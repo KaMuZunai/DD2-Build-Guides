@@ -1,5 +1,4 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hero Builds</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,9 +48,12 @@ body {
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
 }
 header.top {
-  position: relative; z-index: 5; background: linear-gradient(var(--bg) 82%, #100e1800);
-  padding: 14px 0 12px;
+  position: relative; z-index: 5; padding: 14px 16px 14px; margin: 0 -16px;
+  background: linear-gradient(180deg, #2a2347f2, #1d1833f2); border: 1px solid #5b4a8f; border-top: 0;
+  border-radius: 0 0 16px 16px; box-shadow: 0 10px 28px #000000b3, inset 0 -2px 0 #f2c14e40;
+  backdrop-filter: blur(6px);
 }
+
 .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 h1 { font: 900 30px/1 var(--head); margin: 0; letter-spacing: .5px; color: var(--gold); text-shadow: 0 2px 0 #00000080; }
 .meta { color: var(--muted); font-size: 13px; }
@@ -224,19 +226,26 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .hname { font-size: 21px; }
   .gear { padding: 10px; }
   .count { margin-left: 0; width: 100%; }
-  /* phone header: full-width tabs, search and filters with 48px tap targets; 16px text so iOS doesn't zoom inputs */
-  .controls { gap: 8px; }
-  .tabs { width: 100%; padding: 5px; }
-  .tabs a { flex: 1; text-align: center; padding: 14px 12px; font-size: 17px; }
-  .controls .grow { flex: 1 1 100%; }
-  .controls .grow input { max-width: none; }
-  .controls > .field:not(.grow) { flex: 1 1 calc(50% - 4px); min-width: 0; }
-  .controls > .field:not(.grow) select { width: 100%; }
-  input[type=search], select { font-size: 16px; min-height: 48px; padding: 11px 12px; }
+
   table.ms td { padding: 5px 6px; }
   .cell { gap: 6px; }
 }
-</style>
+/* touch screens: phones show the page at desktop width (no viewport tag, as the user prefers), so the sticky top
+   bar is scaled down with it; make its controls about twice as big there */
+@media (pointer: coarse) {
+  header.top { padding: 18px 22px 20px; }
+  h1 { font-size: 46px; }
+  .meta { font-size: 20px; }
+  .controls { gap: 14px; margin-top: 16px; }
+  .tabs { padding: 6px; border-radius: 16px; }
+  .tabs a { font-size: 28px; padding: 18px 30px; border-radius: 12px; }
+  input[type=search], select { font-size: 26px; min-height: 74px; padding: 14px 18px; border-radius: 14px; }
+  .controls .grow { flex: 1 1 360px; }
+  .controls .grow input { max-width: none; }
+  .controls > .field:not(.grow) { flex: 1 1 280px; }
+  .controls > .field:not(.grow) select { width: 100%; }
+  .count { font-size: 20px; flex: none; }
+}</style>
 
 <div class="wrap">
   <header class="top">
