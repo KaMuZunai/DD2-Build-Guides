@@ -161,7 +161,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .setpanel .pname { color: #fff3d6; }
 .setpanel .bonus { color: #f1e6cc; }
 .setpanel .bonus b { color: #8fe07a; }
-.abl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.abl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px 6px; }
 .abl-grid + .sub-h { margin-top: 12px; margin-bottom: 8px; }
 .abl { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .abl figcaption { font-size: 10.5px; line-height: 1.15; color: var(--muted); text-align: center; font-weight: 700; }
@@ -438,8 +438,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
       `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
     // layout (user 2026-12-11): left = gear (armor 2x2, weapon(s)); the set bonus fills the free cell next to a lone
-    // weapon, or stretches full width under two weapons; the description closes the left column (full width).
-    // Right = abilities, ring, pet, scroll, towers.
+    // weapon, or stretches full width under two weapons; description and abilities close the left column (full
+    // width). Right = ring, pet, scroll, towers.
     const odd = h.gear.length % 2 === 1;
     const sets = panelSets(h.sets, 'setpanel');
     const desc = h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : '';
@@ -452,11 +452,11 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
         <div class="core">
           <div class="colhead">Hero gear &amp; build core</div>
           <div class="gear-grid">${h.gear.map(gearBlock).join('')}${odd ? sets : ''}</div>
-          ${odd ? '' : sets}${desc}
+          ${odd ? '' : sets}${desc}${abPanel}
         </div>
         <aside class="side">
           <div class="colhead">Complements &amp; synergies</div>
-          ${abPanel}${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelTowers(h)}
+          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelTowers(h)}
         </aside>
       </div>
     </article>`;
