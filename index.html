@@ -76,6 +76,12 @@ input[type=search] { width: min(320px, 100%); }
 .slot { position: relative; display: inline-grid; place-items: center; flex: none; border: 6px solid transparent;
   border-image: url(ui/slot-dark.webp) 42 fill / 6px stretch; border-radius: 6px; }
 .slot.gild { border-image: url(ui/slot-gilded.webp) 85 fill / 6px stretch; }
+/* rarity tint: the game draws the item's tier background in StatTierParameters[tier].ColorValue (pets: PetRarityColor) */
+.slot.tier::before { content: ""; position: absolute; inset: -2px; border-radius: 4px; pointer-events: none;
+  background: radial-gradient(circle at 50% 58%, var(--tier) 0%, transparent 72%); opacity: .6; }
+.slot.tier::after { content: ""; position: absolute; inset: -4px; border-radius: 6px; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--tier); opacity: .55; }
+.slot > .ico { position: relative; z-index: 1; }
 
 /* hero card */
 .hero {
@@ -108,6 +114,14 @@ input[type=search] { width: min(320px, 100%); }
 .chip.set { background: #3a2a14; color: #ffcf7a; padding-left: 8px; }
 .chip.spec { background: #3a2a14; color: var(--specific); padding-left: 8px; }
 .chip.gen { background: #173323; color: var(--generic); padding-left: 8px; }
+.chip.spd { background: #2a2348; color: #d9ccff; padding-left: 8px; }
+.ex { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.ex b { color: var(--text); font-weight: 700; }
+.need { flex: none; font: 800 10.5px/1.3 var(--body); color: #cdeeb4; background: #1c3414; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.bname { font: 900 13px/1.2 var(--head); letter-spacing: .8px; color: var(--gold); text-transform: uppercase; }
+.alts { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+.alts li { margin-top: 2px; }
+.pet-icons { display: flex; gap: 4px; }
 .stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
 .stat { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 2px 8px 2px 3px; font-size: 12.5px; font-weight: 700; }
 .stat b { font: 800 10px var(--body); color: var(--faint); letter-spacing: .5px; }
@@ -239,6 +253,11 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       `background-size:${sh.cols * size}px ${sh.rows * size}px;background-position:-${p[1] * size}px -${p[2] * size}px"></span>`;
   }
   const statName = (id) => (S[id] ? S[id].name : `stat ${id}`);
+  const TC = data.meta.tierColors || [], PC = data.meta.petColors || [];
+  function slot(inner, color, cls = '') {
+    return `<span class="slot${color ? ' tier' : ''}${cls ? ' ' + cls : ''}"${color ? ` style="--tier:${color}"` : ''}>${inner}</span>`;
+  }
+  const tierColor = (i) => (i > 0 ? TC[i] : null);
   const statIco = (id, size = 22) => ico(S[id] && S[id].icon, size, '', statName(id));
   const KIND = { primary: 'P', secondary: 'S', tertiary: 'T' };
   function statChips(stats) {
@@ -246,19 +265,30 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       `${s.value != null && s.value > 0 ? ` <span class="small">${Math.round(s.value)}</span>` : ''} <b>${KIND[s.kind] || ''}</b></span>`).join('')}</div>`;
   }
   // the game's mod quality indicator (HeroManagerResources.PassiveIndicatorIcons[int(quality * 0.1)])
-  const QI = sprites.quality, QW = 13, QH = 26;
+  const QI = sprites.quality, QW = 16, QH = 32;
   function q(m) {
-    const i = Math.max(0, Math.min(QI.count - 1, m.q));
-    const t = `Mod quality ${m.q}/10 (roll ${m.quality}%), passive tier ${m.tier}`;
+    const lv = m.need ? m.need.q : m.q;
+    const i = Math.max(0, Math.min(QI.count - 1, lv));
+    const t = m.need ? needTip(m) : `Mod level ${m.q}/10 (roll ${m.quality}%), passive tier ${m.tier}`;
     return `<span class="q" role="img" title="${t}" aria-label="${t}" style="width:${QW}px;height:${QH}px;background-image:url(${QI.file});` +
       `background-size:${QI.count * QW}px ${QH}px;background-position:-${i * QW}px 0"></span>`;
+  }
+  // Defense Rate: the level needed to cap the attack rate (make_builds.py defense_rate_need)
+  function needTip(m) {
+    const n = m.need;
+    return `Defense Rate ${n.q}/10 is enough to cap the attack rate` + (n.with.length ? ` with ${n.with.join(', ')}` : '') +
+      `: attack interval x${n.total} vs x${n.target} for 10/10 Defense Rate alone (the community sheet's cap point: ` +
+      `"You only need 1/10 Defense Rate when paired with 10/10 Jack of all Stats to cap the attack rate"). Values from the game's mod data.`;
+  }
+  function modName(m) {
+    return esc(m.name) + (m.need ? ` <span class="need" title="${esc(needTip(m))}">${m.need.q}/10 caps</span>` : '');
   }
   function modShardTable(mods, shards) {
     const n = Math.max(mods.length, shards.length, 3);
     let rows = '';
     for (let i = 0; i < n; i++) {
       const m = mods[i], s = shards[i];
-      rows += '<tr><td class="m">' + (m ? `<div class="cell" title="${esc(m.desc || m.name)}">${q(m)}<span class="nm">${esc(m.name)}</span></div>` : '') + '</td>' +
+      rows += '<tr><td class="m">' + (m ? `<div class="cell" title="${esc(m.desc || m.name)}">${q(m)}<span class="nm">${modName(m)}</span></div>` : '') + '</td>' +
         '<td class="s">' + (s ? `<div class="cell" title="${esc((s.desc || s.name) + ` | level ${s.level}/${s.max}${s.gilded ? ', gilded' : ''} | ${s.tierLabel}`)}">` +
           `<span class="sh${s.gilded ? ' gild' : ''}">` + ico(s.icon, 28, 'shard-ico', s.gilded ? 'gilded shard' : '') +
           `<span class="lvl${s.level >= s.max ? ' max' : ''}" title="Shard level ${s.level} of ${s.max}">${s.level}</span></span><span class="nm">${esc(s.name)}</span>` +
@@ -271,54 +301,68 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   }
   function gearBlock(g) {
     const w = g.weapon;
-    let title = esc(g.name), extra = '';
+    let title = esc(g.name), extra = '', below = '';
     if (w) {
-      title = w.generic ? `<span class="any">Any ${esc(w.class)}</span>` : esc(g.name);
-      const shot = w.shot ? `<span class="chip" title="Shot type">${ico(w.shot.icon, 18)}${esc(w.shot.name)}</span>` : '';
-      const kind = w.generic ? `<span class="chip gen" title="Common ${esc(w.class.toLowerCase())} roll: any ${esc(w.class.toLowerCase())}${w.shot ? ' with this shot type' : ''} works">Generic</span>`
+      title = `<span class="any">${esc(w.label)}</span>`;
+      const shot = w.shot ? `<span class="chip" title="Shot type${w.shot.rate ? `: ${w.shot.rate}/s (fire interval ${w.shot.interval}s)` : ''}">${ico(w.shot.icon, 18)}${esc(w.shot.name)}</span>` : '';
+      const spd = w.speed ? `<span class="chip spd" title="${esc(w.speed.stance)} stance (light / medium / heavy swings); attack speed +${w.speed.pct}% of max +${w.speed.max}%">${esc(w.speed.stance)} · +${w.speed.pct}% speed</span>` : '';
+      const kind = w.generic
+        ? `<span class="chip gen" title="${esc(w.ranged ? `Several ${w.class.toLowerCase()}s fire ${w.shot ? w.shot.base : 'this'} at this rate: any of them works` : `Melee: any ${(w.stance ? w.stance.toLowerCase() + ' ' : '') + w.class.toLowerCase()} swings the same`)}">Generic</span>`
         : `<span class="chip spec" title="${esc(w.why.join('; '))}">Specific</span>`;
-      extra = `${kind}${shot}`;
-      if (w.generic) extra += `<span>here: ${esc(g.name)}</span>`;
+      extra = `${kind}${spd}${shot}`;
+      if (w.examples && w.examples.length && w.generic) {
+        const more = w.exampleCount > w.examples.length ? ` +${w.exampleCount - w.examples.length} more` : '';
+        below += `<div class="ex"><b>${w.generic ? 'Weapons with it:' : 'Fired by:'}</b> ${esc(w.examples.join(' / '))}${more}</div>`;
+      } else if (w.generic) {
+        below += `<div class="ex"><b>Here:</b> ${esc(g.name)}</div>`;
+      }
+      if (w.notes && w.notes.length) below += `<div class="ex">${esc(g.name)}: ${esc(w.notes.join('; '))}</div>`;
+      if (!w.generic) below += `<div class="why">Specific because: ${esc(w.why.join('; '))}</div>`;
     }
     const set = g.set ? `<span class="chip set">${esc(g.set)}</span>` : '';
     const el = g.element ? `<span class="chip">${ico(g.element.icon, 16)}${esc(g.element.name)}</span>` : '';
     return `<article class="gear">
       <div class="ghead">
-        <span class="slot">${ico(g.icon, 52, '', g.name)}</span>
-        <div class="gtitle"><div class="gslot">${esc(g.slot)}${w && !w.generic ? '' : ''}</div><div class="gname">${title}</div>
+        ${slot(ico(g.icon, 52, '', g.name), tierColor(g.tierIndex))}
+        <div class="gtitle"><div class="gslot">${esc(g.slot)}</div><div class="gname">${title}</div>
           <div class="gsub">${extra}${set}${el}${supercharge(g.supercharge)}${g.chaosIcon ? ico(g.chaosIcon, 20, 'badge', g.chaos || '') : ''}<span>${esc(g.rarity)}${g.upgrade ? ' +' + g.upgrade : ''}</span></div>
         </div>
       </div>
+      ${below}
       ${statChips(g.stats)}
       ${modShardTable(g.mods, g.shards)}
-      ${w && !w.generic ? `<div class="why">Specific because: ${esc(w.why.join('; '))}</div>` : ''}
     </article>`;
   }
   function panelRing(r) {
     if (!r) return '';
-    return `<section class="panel"><h3>Ring</h3><div class="prow"><span class="slot">${ico(r.icon, 44, '', r.name)}</span>
+    return `<section class="panel"><h3>Ring</h3><div class="prow">${slot(ico(r.icon, 44, '', r.name), tierColor(r.tierIndex))}
       <div><div class="pname">${esc(r.name)}</div><div class="gsub">${supercharge(r.supercharge)}${r.upgrade ? `<span>+${r.upgrade}</span>` : ''}</div></div></div>
       ${statChips(r.stats)}
       ${r.mods.map((m) => `<div class="line" title="${esc(m.desc || '')}">${q(m)}${esc(m.name)}</div><div class="desc">${esc(m.desc || '')}</div>`).join('')}</section>`;
   }
   function panelPet(p) {
     if (!p) return '';
-    const r = p.require || { label: p.generic, except: [], also: [] }, a = p.ability;
+    const r = p.require || { label: '', except: [], also: [] }, a = p.ability;
     const st = p.stats.map((s) => `<span class="stat" title="${esc(s.kind)} stat">${statIco(s.stat, 20)}${esc(statName(s.stat))} <b>${KIND[s.kind] || ''}</b></span>`).join('');
-    const notes = (r.also.length ? `<div class="note"><b>Also:</b> any ${esc(r.also.join(' / '))}</div>` : '') +
-      (r.except.length ? `<div class="note"><b>Except:</b> ${esc(r.except.join(', '))}</div>` : '');
-    return `<section class="panel"><h3>Pet</h3><div class="prow"><span class="slot">${ico(p.headIcon, 44, '', a.name)}</span>
+    const notes = (r.also.length ? `<div class="note"><b>Also:</b> ${esc(r.also.join(' / '))}</div>` : '') +
+      (r.except.length ? `<div class="note"><b>Except:</b> ${esc(r.except.join(', '))}</div>` : '') +
+      (r.looks && r.looks.length ? `<div class="note"><b>Any look:</b> also ${esc(r.looks.join(', '))}</div>` : '');
+    const icons = r.icons && r.icons.length
+      ? `<span class="pet-icons">${r.icons.map((i, k) => slot(ico(i, r.icons.length > 1 ? 38 : 44, '', r.label.split(' / ')[k] || r.label))).join('')}</span>`
+      : slot(ico(p.headIcon, 44, '', a.name));
+    return `<section class="panel"><h3>Pet</h3><div class="prow">${icons}
       <div><div class="req" title="Pets whose ability pool contains ${esc(a.name)}">${esc(r.label)}</div>${notes}</div></div>
       <div class="sub-h">Ability</div>
-      <div class="line">${ico(a.icon, 30, 'ab', a.name)}<span class="ab-name" title="${esc(a.gameName && a.gameName !== a.name ? 'In game: ' + a.gameName : a.name)}">${esc(a.name)}</span>${a.cooldown ? ` <span class="small">${a.cooldown}s cooldown</span>` : ''}</div>
+      <div class="line">${ico(a.icon, 30, 'ab', a.name)}<span class="ab-name" title="${esc(a.same || (a.gameName && a.gameName !== a.name ? 'In game: ' + a.gameName : a.name))}">${esc(a.name)}</span>${a.cooldown ? ` <span class="small">${a.cooldown}s cooldown</span>` : ''}</div>
       ${a.desc ? `<div class="desc">${esc(a.desc)}</div>` : ''}
+      ${a.same ? `<div class="note">${esc(a.same)}</div>` : ''}
       <div class="sub-h">Stats to aim for</div>
       <div class="stats">${st}</div>
-      <div class="note">here: ${esc(p.name)}</div></section>`;
+      <div class="note">here: ${esc(p.name)}${p.rarity ? ` (${esc(p.rarity)})` : ''}</div></section>`;
   }
   function panelScroll(s) {
     if (!s) return '';
-    return `<section class="panel"><h3>Scroll</h3><div class="prow"><span class="slot">${ico(s.icon, 40, '', 'Scroll')}</span><div><div class="pname">${esc(s.name)}</div><div class="gsub"><span class="chip gen" title="Any scroll works; only its stats and passives matter${s.look ? ' (here: ' + esc(s.look) + ')' : ''}">Generic</span></div></div></div>
+    return `<section class="panel"><h3>Scroll</h3><div class="prow">${slot(ico(s.icon, 40, '', 'Scroll'), tierColor(s.tierIndex))}<div><div class="pname">${esc(s.name)}</div><div class="gsub"><span class="chip gen" title="Any scroll works; only its stats and passives matter${s.look ? ' (here: ' + esc(s.look) + ')' : ''}">Generic</span></div></div></div>
       ${statChips(s.stats)}
       ${s.passives.map((m) => `<div class="line" title="${esc(m.desc || '')}">${q(m)}${esc(m.name)}</div>${m.desc ? `<div class="desc">${esc(m.desc)}</div>` : ''}`).join('')}</section>`;
   }
@@ -328,12 +372,14 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       s.bonuses.map((b) => `<div class="bonus"><b>${b.pieces}${b.pieces === 1 ? ' piece' : ' pieces'}:</b> ${esc(b.desc || '')}</div>`).join('')).join('<hr style="border:0;border-top:1px solid var(--line-soft);margin:10px 0">')}</section>`;
   }
   const towerById = Object.fromEntries(data.towers.map((t) => [t.id, t]));
+  // "Flame -thrower": the game's string keeps a manual hyphenation
+  const towerName = (tw) => tw.name.replace(/\s-(?=[a-z])/g, '');
   function panelTowers(h) {
     if (!h.towers.length) return '';
     return `<section class="panel"><h3>Towers</h3><div class="tw-links">${h.towers.map((id) => {
       const t = towerById[id];
-      const nm = t.tower ? t.tower.name : `Relic slot ${t.heroes.find((x) => x.index === h.index)?.slot ?? ''}`;
-      return `<a class="tw-link" href="#towers" data-tower="${id}">${ico(t.tower && t.tower.icon, 30)}${esc(nm)}</a>`;
+      const nm = t.tower ? towerName(t.tower) : `Relic slot ${t.heroes.find((x) => x.index === h.index)?.slot ?? ''}`;
+      return `<a class="tw-link" href="#towers" data-tower="${id}" title="${esc(t.sheet ? t.sheet.name : '')}">${ico(t.tower && t.tower.icon, 30)}${esc(nm)}${t.sheet ? ` <span class="small">· ${esc(t.sheet.name)}</span>` : ''}</a>`;
     }).join('')}</div></section>`;
   }
   function heroCard(h) {
@@ -344,7 +390,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     return `<article class="hero" id="hero-${h.index}">
       <div class="hero-head">
         ${ico(h.classIcon, 72, 'portrait', h.class)}
-        <div><h2 class="hname">${esc(h.name)}</h2><div class="hclass">${esc(h.class)} · level ${h.level}</div>${aimChip}</div>
+        <div><h2 class="hname"${h.display && h.display !== h.name ? ` title="In game: ${esc(h.name)}"` : ''}>${esc(h.display || h.name)}</h2><div class="hclass">${esc(h.class)} · level ${h.level}</div>${aimChip}</div>
         <div class="abilities" aria-label="Abilities">${ab}</div>
       </div>
       <div class="hero-body">
@@ -358,19 +404,27 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     </article>`;
   }
   function towerCard(t) {
-    const r = t.relic, tw = t.tower;
-    const heroes = t.heroes.map((x) => x.name);
-    const relicHead = r ? `<div class="relic" title="${esc(r.type)} (${esc(r.rarity)})">${ico(r.icon, 44, '', r.type)}` +
+    const r = t.relic, tw = t.tower, sh = t.sheet || { name: '', desc: '', alternatives: [], matched: false };
+    const relicTip = r ? `${r.type}${r.genericIcon ? ' (any ' + r.type.toLowerCase() + ': the look does not matter)' : ''}` : '';
+    const relicHead = r ? `<div class="relic" title="${esc(relicTip)}">${slot(ico(r.icon, 44, '', relicTip), tierColor(r.tierIndex))}` +
       `${r.stats.map((s) => statIco(s.stat, 24)).join('')}</div>` : '';
+    const useText = sh.desc || (tw ? [tw.short, tw.tip].filter(Boolean).join(' ') : '');
+    const src = sh.matched ? 'Community sheet build' : 'Not in the community sheet: name from its mods';
+    const dr = r && r.mods.find((m) => m.need);
+    const capNote = dr ? `<p class="small" style="margin:6px 0 0"><b style="color:var(--text)">Defense Rate ${dr.need.q}/10 is enough</b>` +
+      (dr.need.with.length ? ` with ${esc(dr.need.with.map((x) => x.replace(/ x[\d.]+$/, '')).join(', '))}` : ' (nothing else on this relic speeds it up)') +
+      `: attack interval x${dr.need.total} vs x${dr.need.target} for 10/10 alone, which the community sheet treats as the cap` +
+      `${tw && tw.intervalFloor ? ` (this tower's floor: ${tw.intervalFloor}s)` : ''}.</p>` : '';
     return `<article class="tower" id="tw-${t.id}">
       <div class="thead">
-        <span class="slot">${ico(tw && tw.icon, 44, '', tw ? tw.name : 'relic')}</span>
-        <div><div class="tname">${esc(tw ? tw.name : 'Relic (no defense)')}</div><div class="tags">${(tw ? tw.tags : []).map((x) => `<span class="tag">${esc(x)}</span>`).join('')}${r ? `<span class="tag" style="background:#2c3c22;color:#cdeeb4">${esc(r.type)}</span>` : ''}</div></div>
+        ${slot(ico(tw && tw.icon, 44, '', tw ? tw.name : 'relic'))}
+        <div><div class="bname" title="${esc(src)}">${esc(sh.name)}</div><div class="tname">${esc(tw ? towerName(tw) : 'Relic (no defense)')}</div><div class="tags">${(tw ? tw.tags : []).map((x) => `<span class="tag">${esc(x)}</span>`).join('')}${r ? `<span class="tag" style="background:#2c3c22;color:#cdeeb4">${esc(r.type)}</span>` : ''}</div></div>
         ${relicHead}
       </div>
-      ${r ? statChips(r.stats) + modShardTable(r.mods, r.shards) : '<p class="small">No relic in this slot.</p>'}
-      ${tw && (tw.tip || tw.short) ? `<div class="use">${ico(tw.art, 56, '', tw.name)}<p><b>Use:</b> ${esc(tw.short || '')} ${esc(tw.tip || '')}</p></div>` : ''}
-      <div class="used"><span class="n">${heroes.length}</span>${heroes.length > 1 ? 'heroes use this exact setup: ' : 'used by '}${esc(heroes.join(', '))}${r && r.supercharge ? ' · ' + supercharge(r.supercharge) : ''}</div>
+      ${r ? statChips(r.stats) + modShardTable(r.mods, r.shards) + capNote : '<p class="small">No relic in this slot.</p>'}
+      ${useText ? `<div class="use">${tw ? ico(tw.art, 56, '', tw.name) : ''}<div style="flex:1;min-width:0"><p><b>Use cases:</b> ${esc(useText)}</p>` +
+        (sh.alternatives.length ? `<ul class="alts" aria-label="Alternative builds">${sh.alternatives.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + '</div></div>' : ''}
+      ${r && r.supercharge ? `<div class="used">${supercharge(r.supercharge)}</div>` : ''}
     </article>`;
   }
 
@@ -379,15 +433,18 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   $('#meta').textContent = `${data.meta.heroes} heroes · ${data.meta.towerBuilds} tower setups over ${data.meta.towerSlots} slots · save v${data.meta.saveVersion}, game build ${data.meta.gameBuild}`;
   const classes = [...new Set(heroes.map((h) => h.class))];
   $('#cls').insertAdjacentHTML('beforeend', classes.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(''));
-  const aims = [...new Set(heroes.map((h) => h.aim.label))].sort();
+  // stat focus = the armor's secondary stat (Hero Damage / Ability Power / Hero Health)
+  const focusOf = (h) => (h.aim.secondary ? statName(h.aim.secondary) : '');
+  const FOCUS = ['Hero Damage', 'Ability Power', 'Hero Health'];
+  const aims = [...FOCUS.filter((f) => heroes.some((h) => focusOf(h) === f)), ...[...new Set(heroes.map(focusOf))].filter((f) => f && !FOCUS.includes(f)).sort()];
   $('#aim').insertAdjacentHTML('beforeend', aims.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(''));
 
   const hv = $('#view-heroes');
   hv.innerHTML = heroes.map(heroCard).join('');
   const heroEls = heroes.map((h) => document.getElementById('hero-' + h.index));
-  const heroText = heroes.map((h) => [h.name, h.class, h.aim.label, h.desc, h.pet && h.pet.require && h.pet.require.label, h.pet && h.pet.ability.name, h.ring && h.ring.name,
-    h.scroll && h.scroll.passives.map((m) => m.name).join(' '), ...h.gear.flatMap((g) => [g.name, g.set, g.weapon && g.weapon.label, ...g.mods.map((m) => m.name), ...g.shards.map((s) => s.name)]),
-    ...h.towers.map((id) => towerById[id].tower && towerById[id].tower.name)].filter(Boolean).join(' ').toLowerCase());
+  const heroText = heroes.map((h) => [h.name, h.display, h.class, h.aim.label, h.desc, h.pet && h.pet.require && h.pet.require.label, h.pet && h.pet.ability.name, h.ring && h.ring.name,
+    h.scroll && h.scroll.passives.map((m) => m.name).join(' '), ...h.gear.flatMap((g) => [g.name, g.set, g.weapon && g.weapon.label, g.weapon && (g.weapon.examples || []).join(' '), ...g.mods.map((m) => m.name), ...g.shards.map((s) => s.name)]),
+    ...h.towers.map((id) => towerById[id].tower && towerById[id].tower.name), ...h.towers.map((id) => towerById[id].sheet && towerById[id].sheet.name)].filter(Boolean).join(' ').toLowerCase());
 
   const tvw = $('#view-towers');
   const byClass = new Map();
@@ -405,7 +462,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   }
   tvw.innerHTML = th;
   const towerEls = data.towers.map((t) => ({ t, el: document.getElementById('tw-' + t.id),
-    text: [t.tower && t.tower.name, t.relic && t.relic.type, ...(t.tower ? t.tower.tags : []), ...t.heroes.map((x) => x.name + ' ' + x.class),
+    text: [t.tower && t.tower.name, t.tower && towerName(t.tower), t.sheet && t.sheet.name, t.sheet && t.sheet.desc, t.relic && t.relic.type, ...(t.tower ? t.tower.tags : []), ...t.heroes.map((x) => x.class),
       ...(t.relic ? [...t.relic.mods.map((m) => m.name), ...t.relic.shards.map((s) => s.name)] : [])].filter(Boolean).join(' ').toLowerCase() }));
   const sectionEls = [...tvw.querySelectorAll('.tw-class')];
 
@@ -420,7 +477,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     let n = 0;
     if (v === 'heroes') {
       heroes.forEach((h, i) => {
-        const ok = (!cls || h.class === cls) && (!aim || h.aim.label === aim) && terms.every((t) => heroText[i].includes(t));
+        const ok = (!cls || h.class === cls) && (!aim || focusOf(h) === aim) && terms.every((t) => heroText[i].includes(t));
         heroEls[i].hidden = !ok; if (ok) n++;
       });
       $('#count').textContent = `${n} of ${heroes.length} heroes`;
