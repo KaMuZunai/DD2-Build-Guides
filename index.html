@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hero Builds</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -223,7 +224,15 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .hname { font-size: 21px; }
   .gear { padding: 10px; }
   .count { margin-left: 0; width: 100%; }
-  .tabs a { padding: 9px 12px; }
+  /* phone header: full-width tabs, search and filters with 48px tap targets; 16px text so iOS doesn't zoom inputs */
+  .controls { gap: 8px; }
+  .tabs { width: 100%; padding: 5px; }
+  .tabs a { flex: 1; text-align: center; padding: 14px 12px; font-size: 17px; }
+  .controls .grow { flex: 1 1 100%; }
+  .controls .grow input { max-width: none; }
+  .controls > .field:not(.grow) { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .controls > .field:not(.grow) select { width: 100%; }
+  input[type=search], select { font-size: 16px; min-height: 48px; padding: 11px 12px; }
   table.ms td { padding: 5px 6px; }
   .cell { gap: 6px; }
 }
