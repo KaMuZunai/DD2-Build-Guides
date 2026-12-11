@@ -324,11 +324,11 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     let title = esc(g.name), extra = '', below = '';
     if (w) {
       title = `<span class="any">${esc(w.label)}</span>`;
-      // melee: the in-game card shows the stance and (polearms) the secondary attack's rate and projectile count; the
-      // swing speed bonus is a hidden stat, so it is not shown
+      // melee: the in-game card shows the stance (weight) and, for polearms only, the secondary attack's rate and
+      // projectile count; the swing speed bonus is a hidden stat. Off-hand weapons of dual-wielders: nothing (any works)
       const shot = !w.shot ? ''
         : w.ranged ? `<span class="chip" title="Shot type${w.shot.rate ? `: ${w.shot.rate}/s (fire interval ${w.shot.interval}s)` : ''}">${ico(w.shot.icon, 18)}${esc(w.shot.name)}</span>`
-        : w.shot.rate ? `<span class="chip" title="Secondary attack: ${esc(w.shot.name)}, ${w.shot.rate}/s (interval ${w.shot.interval}s), ${w.shot.projectiles} projectile(s)">${ico(w.shot.icon, 18)}${w.shot.rate}/s · ×${w.shot.projectiles}</span>` : '';
+        : w.class === 'Polearm' && w.shot.rate ? `<span class="chip" title="Secondary attack: ${esc(w.shot.name)}, ${w.shot.rate}/s (interval ${w.shot.interval}s), ${w.shot.projectiles} projectile(s)">${ico(w.shot.icon, 18)}${w.shot.rate}/s · ×${w.shot.projectiles}</span>` : '';
       const spd = w.speed ? `<span class="chip spd" title="${esc(w.speed.stance)} stance (light / medium / heavy swings)">${esc(w.speed.stance)}</span>` : '';
       const kind = w.generic
         ? `<span class="chip gen" title="${esc(w.ranged ? `Several ${w.class.toLowerCase()}s fire ${w.shot ? w.shot.base : 'this'} at this rate: any of them works` : `Melee: any ${(w.stance ? w.stance.toLowerCase() + ' ' : '') + w.class.toLowerCase()} swings the same`)}">Generic</span>`
