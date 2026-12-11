@@ -97,7 +97,6 @@ input[type=search] { width: min(320px, 100%); }
 .hclass { color: var(--muted); font-weight: 700; font-size: 14px; }
 .aim { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; background: var(--gold-soft);
   border: 1px solid #f2c14e55; color: var(--gold); padding: 3px 10px 3px 6px; border-radius: 999px; font: 700 13px var(--head); }
-.abilities { display: flex; gap: 6px; margin-left: auto; }
 .abilities .ab { border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
 .hero-body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; margin-top: 16px; }
 .gear-grid { align-content: start; align-items: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; }
@@ -154,7 +153,17 @@ table.ms tr:nth-child(odd) td.s { background: var(--shards-row-2); }
 .badge { flex: none; filter: drop-shadow(0 1px 1px #0009); }
 .why { font-size: 12px; color: var(--muted); margin-top: 6px; }
 aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.hero-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 14px; align-items: start; }
+.core { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.colhead { font: 800 13px var(--head); text-transform: uppercase; letter-spacing: 1.2px; color: var(--text); opacity: .85; }
+.setpanel { background: linear-gradient(160deg, #3a2f14, #2a2414 60%, var(--panel)); border-color: #f2c14e66; }
+.abilities { display: flex; flex-direction: column; gap: 6px; margin-left: auto; background: var(--panel); border: 1px solid var(--line-soft);
+  border-radius: 12px; padding: 8px 12px 6px; }
+.abilities .colhead { color: var(--gold); font-size: 11.5px; }
+.abl-row { display: flex; gap: 10px; }
+.abl { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; }
+.abl figcaption { font-size: 10.5px; line-height: 1.15; color: var(--muted); text-align: center; font-weight: 700; }
+.side .tw-links { flex-direction: column; flex-wrap: nowrap; }
+.side .tw-link { display: flex; }
 .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; }
 .panel h3 { font: 700 15px var(--head); color: var(--gold); margin: 0 0 8px; letter-spacing: .3px; }
 .prow { display: flex; gap: 10px; align-items: center; }
@@ -396,9 +405,9 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       ${statChips(s.stats)}
       ${s.passives.map((m) => `<div class="line" title="${esc(m.desc || '')}">${q(m)}${esc(m.name)}</div>${m.desc ? `<div class="desc">${esc(m.desc)}</div>` : ''}`).join('')}</section>`;
   }
-  function panelSets(sets) {
+  function panelSets(sets, cls = '') {
     if (!sets.length) return '';
-    return `<section class="panel"><h3>${sets.length > 1 ? 'Set bonuses' : 'Set bonus'}</h3>${sets.map((s) => `<div class="pname">${esc(s.name)} <span class="small">(${s.pieces.length} worn)</span></div>` +
+    return `<section class="panel ${cls}"><h3>${sets.length > 1 ? 'Set bonuses' : 'Set bonus'}</h3>${sets.map((s) => `<div class="pname">${esc(s.name)} <span class="small">(${s.pieces.length} worn)</span></div>` +
       s.bonuses.map((b) => `<div class="bonus"><b>${b.pieces}${b.pieces === 1 ? ' piece' : ' pieces'}:</b> ${esc(b.desc || '')}</div>`).join('')).join('<hr style="border:0;border-top:1px solid var(--line-soft);margin:10px 0">')}</section>`;
   }
   const towerById = Object.fromEntries(data.towers.map((t) => [t.id, t]));
@@ -413,27 +422,33 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     }).join('')}</div></section>`;
   }
   function heroCard(h) {
-    const ab = h.abilities.map((a) => ico(a.icon, 38, 'ab', a.name + (a.tip ? ': ' + a.tip : ''))).join('');
+    const ab = h.abilities.map((a) => `<figure class="abl" title="${esc(a.name + (a.tip ? ': ' + a.tip : ''))}">${ico(a.icon, 42, 'ab', '')}<figcaption>${esc(a.name)}</figcaption></figure>`).join('');
     const aim = h.aim;
     const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
       `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
-    // description, set bonuses and towers: one full-width row under gear + side column (side by side), so the side
-    // column (ring, pet, scroll) ends about where the gear does instead of leaving a big gap under the gear
-    const foot = `${h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : ''}` +
-      panelSets(h.sets) + panelTowers(h);
+    // layout (user 2026-12-11): left = gear (armor 2x2, weapon(s)); the set bonus fills the free cell next to a lone
+    // weapon, or stretches full width under two weapons; the description closes the left column. Right = ring, pet,
+    // scroll, towers.
+    const odd = h.gear.length % 2 === 1;
+    const sets = panelSets(h.sets, 'setpanel');
+    const desc = h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : '';
     return `<article class="hero" id="hero-${h.index}">
       <div class="hero-head">
         ${ico(h.classIcon, 72, 'portrait', h.class)}
         <div><h2 class="hname"${h.display && h.display !== h.name ? ` title="In game: ${esc(h.name)}"` : ''}>${esc(h.display || h.name)}</h2><div class="hclass">${esc(h.class)} · level ${h.level}</div>${aimChip}</div>
-        <div class="abilities" aria-label="Abilities">${ab}</div>
+        <div class="abilities" aria-label="Abilities"><div class="colhead">Active abilities</div><div class="abl-row">${ab}</div></div>
       </div>
       <div class="hero-body">
-        <div class="gear-grid">${h.gear.map(gearBlock).join('')}</div>
+        <div class="core">
+          <div class="colhead">Hero gear &amp; build core</div>
+          <div class="gear-grid">${h.gear.map(gearBlock).join('')}${odd ? sets : ''}</div>
+          ${odd ? '' : sets}${desc}
+        </div>
         <aside class="side">
-          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}
+          <div class="colhead">Complements &amp; synergies</div>
+          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelTowers(h)}
         </aside>
       </div>
-      ${foot ? `<div class="hero-foot">${foot}</div>` : ''}
     </article>`;
   }
   function towerCard(t) {
