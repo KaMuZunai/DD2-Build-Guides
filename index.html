@@ -165,7 +165,12 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .abl-grid + .sub-h { margin-top: 12px; margin-bottom: 8px; }
 .abl { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .abl figcaption { font-size: 10.5px; line-height: 1.15; color: var(--muted); text-align: center; font-weight: 700; }
-.core-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
+.tw-links { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 8px; }
+.tw-link { display: flex !important; min-width: 0; padding: 5px 8px 5px 5px !important; }
+.twt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.twt b { font-size: 13px; }
+.twt small { font: 700 10.5px var(--head); letter-spacing: .6px; text-transform: uppercase; color: var(--gold); opacity: .85; }
+.core-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: stretch; }
 .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; }
 .panel h3 { font: 700 15px var(--head); color: var(--gold); margin: 0 0 8px; letter-spacing: .3px; }
 .prow { display: flex; gap: 10px; align-items: center; }
@@ -419,7 +424,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     return `<section class="panel"><h3>Towers</h3><div class="tw-links">${h.towers.map((id) => {
       const t = towerById[id];
       const nm = t.tower ? towerName(t.tower) : `Relic slot ${t.heroes.find((x) => x.index === h.index)?.slot ?? ''}`;
-      return `<a class="tw-link" href="#towers" data-tower="${id}" title="${esc(t.sheet ? t.sheet.name : '')}">${ico(t.tower && t.tower.icon, 30)}${esc(nm)}${t.sheet ? ` <span class="small">· ${esc(t.sheet.name)}</span>` : ''}</a>`;
+      return `<a class="tw-link" href="#towers" data-tower="${id}" title="${esc(t.sheet ? t.sheet.name : '')}">${ico(t.tower && t.tower.icon, 36)}<span class="twt"><b>${esc(nm)}</b>${t.sheet ? `<small>${esc(t.sheet.name)}</small>` : ''}</span></a>`;
     }).join('')}</div></section>`;
   }
   function heroCard(h) {
