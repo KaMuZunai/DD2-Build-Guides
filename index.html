@@ -508,7 +508,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const relicHead = r ? `<div class="relic" title="${esc(relicTip)}">${slot(ico(r.icon, 44, '', relicTip), tierLevel(r.tierIndex))}` +
       `${r.stats.map((s) => statIco(s.stat, 24)).join('')}</div>` : '';
     const useText = sh.desc || (tw ? [tw.short, tw.tip].filter(Boolean).join(' ') : '');
-    const src = sh.matched ? 'Community sheet build' : sh.manual ? `Not in the community sheet: name given by the user${sh.why ? ' (' + sh.why + ')' : ''}` : 'Not in the community sheet: name from its mods';
+    // like the hero cards' "In game: <save name>": the build name is ours, the tooltip names the defense
+    const src = tw ? `In game: ${towerName(tw)}` : '';
     const rt = r && r.rate;
     // no visible attack-speed note (user: too much text); the bean / shard tooltips keep the reasoning
     const capNote = '';
@@ -516,7 +517,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     return `<article class="tower" id="tw-${t.id}">
       <div class="thead">
         ${slot(ico(tw && tw.icon, 44, '', tw ? tw.name : 'relic'))}
-        <div><div class="bname" title="${esc(src)}">${esc(sh.name)}</div><div class="tname">${esc(tw ? towerName(tw) : 'Relic (no defense)')}</div><div class="tags">${(tw ? tw.tags : []).map((x) => `<span class="tag">${esc(x)}</span>`).join('')}${r ? `<span class="tag" style="background:#2c3c22;color:#cdeeb4">${esc(r.type)}</span>` : ''}</div></div>
+        <div><div class="bname"${src ? ` title="${esc(src)}"` : ''}>${esc(sh.name)}</div><div class="tname">${esc(tw ? towerName(tw) : 'Relic (no defense)')}</div><div class="tags">${(tw ? tw.tags : []).map((x) => `<span class="tag">${esc(x)}</span>`).join('')}${r ? `<span class="tag" style="background:#2c3c22;color:#cdeeb4">${esc(r.type)}</span>` : ''}</div></div>
         ${relicHead}
       </div>
       ${r ? statChips(r.stats) + modShardTable(r.mods, r.shards) + capNote : '<p class="small">No relic in this slot.</p>'}
