@@ -107,6 +107,7 @@ input[type=search] { width: min(320px, 100%); }
 .gslot { font: 700 12px var(--head); text-transform: uppercase; letter-spacing: 1px; color: var(--faint); }
 .gname { font: 700 17px/1.2 var(--head); }
 .gname .any { color: var(--generic); }
+.gname .any.spec { color: #ff9a3c; }
 .gsub { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 999px; background: var(--chip); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .chip.set { background: #3a2a14; color: #ffcf7a; padding-left: 8px; }
@@ -323,7 +324,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const w = g.weapon;
     let title = esc(g.name), extra = '', below = '';
     if (w) {
-      title = `<span class="any">${esc(w.label)}</span>`;
+      title = `<span class="any${w.generic ? '' : ' spec'}">${esc(w.label)}</span>`;
       // melee: the in-game card shows the stance (weight) and, for polearms only, the secondary attack's rate and
       // projectile count; the swing speed bonus is a hidden stat. Off-hand weapons of dual-wielders: nothing (any works)
       const shot = !w.shot ? ''
@@ -345,7 +346,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       if (w.notes && w.notes.length) below += `<div class="ex">${esc(g.name)}: ${esc(w.notes.join('; '))}</div>`;
       if (!w.generic) below += `<div class="why">Specific because: ${esc(w.why.join('; '))}</div>`;
     }
-    const set = g.set ? `<span class="chip set">${esc(g.set)}</span>` : '';
+    // weapons: no set chip (a Specific weapon is already named; an off-hand can be any weapon)
+    const set = g.set && !w ? `<span class="chip set">${esc(g.set)}</span>` : '';
     // like the game's item card: only real elements have an icon (HeroManagerResources.ElementalIcons has none for Physical / Magical)
     const el = g.element && g.element.icon ? `<span class="chip">${ico(g.element.icon, 16)}${esc(g.element.name)}</span>` : '';
     return `<article class="gear">
