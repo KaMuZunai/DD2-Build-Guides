@@ -605,6 +605,9 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
   });
   window.addEventListener('popstate', apply);
+  // links like ?q=Shaman+HD#heroes (the API's "page" fields) open with that search filled in
+  const preset = new URLSearchParams(location.search).get('q');
+  if (preset) $('#q').value = preset;
   apply();
 })();
 
