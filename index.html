@@ -97,7 +97,7 @@ input[type=search] { width: min(320px, 100%); }
 .hclass { color: var(--muted); font-weight: 700; font-size: 14px; }
 .aim { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; background: var(--gold-soft);
   border: 1px solid #f2c14e55; color: var(--gold); padding: 3px 10px 3px 6px; border-radius: 999px; font: 700 13px var(--head); }
-.abilities .ab { border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.abl .ab { border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
 .hero-body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; margin-top: 16px; }
 .gear-grid { align-content: start; align-items: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; }
 .gear { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px; min-width: 0; }
@@ -161,15 +161,11 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .setpanel .pname { color: #fff3d6; }
 .setpanel .bonus { color: #f1e6cc; }
 .setpanel .bonus b { color: #8fe07a; }
-.abilities { display: flex; flex-direction: column; gap: 6px; margin-left: auto; background: var(--panel); border: 1px solid var(--line-soft);
-  border-radius: 12px; padding: 8px 12px 6px; }
-.abilities .colhead { color: var(--gold); font-size: 11.5px; }
-.abl-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.abilities { max-width: 100%; }
-.abl { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; }
+.abl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.abl-grid + .sub-h { margin-top: 12px; margin-bottom: 8px; }
+.abl { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .abl figcaption { font-size: 10.5px; line-height: 1.15; color: var(--muted); text-align: center; font-weight: 700; }
-.side .tw-links { flex-direction: column; flex-wrap: nowrap; }
-.side .tw-link { display: flex; }
+.core-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
 .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; }
 .panel h3 { font: 700 15px var(--head); color: var(--gold); margin: 0 0 8px; letter-spacing: .3px; }
 .prow { display: flex; gap: 10px; align-items: center; }
@@ -214,7 +210,6 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 }
 @media (max-width: 980px) {
   .hero-body { grid-template-columns: minmax(0, 1fr); }
-  .abilities { margin-left: 0; }
 }
 @media (max-width: 560px) {
   h1 { font-size: 24px; }
@@ -428,13 +423,18 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     }).join('')}</div></section>`;
   }
   function heroCard(h) {
-    const ab = h.abilities.map((a) => `<figure class="abl" title="${esc(a.name + (a.tip ? ': ' + a.tip : ''))}">${ico(a.icon, 42, 'ab', '')}<figcaption>${esc(a.name)}</figcaption></figure>`).join('');
+    // abilities: a panel at the top of the side column; alternate forms (Dryad corrupt, Shaman Spirit Walk) grouped
+    const abFig = (a) => `<figure class="abl" title="${esc(a.name + (a.tip ? ': ' + a.tip : ''))}">${ico(a.icon, 44, 'ab', '')}<figcaption>${esc(a.name)}</figcaption></figure>`;
+    const abMain = h.abilities.filter((a) => !a.alt), abAlt = h.abilities.filter((a) => a.alt);
+    const altLabel = { Dryad: 'Corrupt form', Shaman: 'Spirit Walk' }[h.class] || 'Alternate form';
+    const abPanel = h.abilities.length ? `<section class="panel"><h3>Abilities</h3><div class="abl-grid">${abMain.map(abFig).join('')}</div>` +
+      (abAlt.length ? `<div class="sub-h">${esc(altLabel)}</div><div class="abl-grid">${abAlt.map(abFig).join('')}</div>` : '') + '</section>' : '';
     const aim = h.aim;
     const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
       `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
     // layout (user 2026-12-11): left = gear (armor 2x2, weapon(s)); the set bonus fills the free cell next to a lone
-    // weapon, or stretches full width under two weapons; the description closes the left column. Right = ring, pet,
-    // scroll, towers.
+    // weapon, or stretches full width under two weapons; description and towers side by side close the left column.
+    // Right = abilities, ring, pet, scroll.
     const odd = h.gear.length % 2 === 1;
     const sets = panelSets(h.sets, 'setpanel');
     const desc = h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : '';
@@ -442,17 +442,16 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
       <div class="hero-head">
         ${ico(h.classIcon, 72, 'portrait', h.class)}
         <div><h2 class="hname"${h.display && h.display !== h.name ? ` title="In game: ${esc(h.name)}"` : ''}>${esc(h.display || h.name)}</h2><div class="hclass">${esc(h.class)} · level ${h.level}</div>${aimChip}</div>
-        <div class="abilities" aria-label="Abilities"><div class="colhead">Active abilities</div><div class="abl-row">${ab}</div></div>
       </div>
       <div class="hero-body">
         <div class="core">
           <div class="colhead">Hero gear &amp; build core</div>
           <div class="gear-grid">${h.gear.map(gearBlock).join('')}${odd ? sets : ''}</div>
-          ${odd ? '' : sets}${desc}
+          ${odd ? '' : sets}${desc || h.towers.length ? `<div class="core-foot">${desc}${panelTowers(h)}</div>` : ''}
         </div>
         <aside class="side">
           <div class="colhead">Complements &amp; synergies</div>
-          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelTowers(h)}
+          ${abPanel}${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}
         </aside>
       </div>
     </article>`;
