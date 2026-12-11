@@ -154,6 +154,7 @@ table.ms tr:nth-child(odd) td.s { background: var(--shards-row-2); }
 .badge { flex: none; filter: drop-shadow(0 1px 1px #0009); }
 .why { font-size: 12px; color: var(--muted); margin-top: 6px; }
 aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.gear-extra { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; }
 .panel h3 { font: 700 15px var(--head); color: var(--gold); margin: 0 0 8px; letter-spacing: .3px; }
 .prow { display: flex; gap: 10px; align-items: center; }
@@ -416,6 +417,11 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const aim = h.aim;
     const aimChip = `<span class="aim" title="Most common armor stat lines: ${esc([aim.primary, aim.secondary, aim.tertiary].filter(Boolean).map(statName).join(' / '))}">` +
       `${aim.secondary ? statIco(aim.secondary, 20) : ''}${aim.tertiary ? statIco(aim.tertiary, 20) : ''}${esc(aim.label)}</span>`;
+    // description, set bonuses and towers: in the gear grid's free cell next to a lone weapon (odd number of gear
+    // cards), else at the bottom of the side column
+    const extra = `${h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : ''}` +
+      panelSets(h.sets) + panelTowers(h);
+    const odd = h.gear.length % 2 === 1;
     return `<article class="hero" id="hero-${h.index}">
       <div class="hero-head">
         ${ico(h.classIcon, 72, 'portrait', h.class)}
@@ -423,11 +429,9 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
         <div class="abilities" aria-label="Abilities">${ab}</div>
       </div>
       <div class="hero-body">
-        <div class="gear-grid">${h.gear.map(gearBlock).join('')}</div>
+        <div class="gear-grid">${h.gear.map(gearBlock).join('')}${odd ? `<div class="gear-extra">${extra}</div>` : ''}</div>
         <aside class="side">
-          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${panelSets(h.sets)}
-          ${h.desc ? `<section class="panel"><h3>Hero description</h3><div class="desc" style="color:var(--text)">${esc(h.desc)}</div></section>` : ''}
-          ${panelTowers(h)}
+          ${panelRing(h.ring)}${panelPet(h.pet)}${panelScroll(h.scroll)}${odd ? '' : extra}
         </aside>
       </div>
     </article>`;
