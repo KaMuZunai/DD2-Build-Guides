@@ -295,7 +295,7 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     return `Defense Rate ${m.need.q}/10 is enough (this relic has ${m.q}/10). ${t.head} → ${t.req} (${t.sum}).`;
   }
   function modName(m) {
-    return esc(m.name) + (m.need && m.need.q < m.q ? ` <span class="need" title="${esc(needTip(m))}">${m.need.q}/10 is enough</span>` : '');
+    return esc(m.name);  // the needed level shows on the bean; the reasoning stays in its tooltip (needTip)
   }
   function modShardTable(mods, shards) {
     const n = Math.max(mods.length, shards.length, 3);
@@ -429,13 +429,9 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     const useText = sh.desc || (tw ? [tw.short, tw.tip].filter(Boolean).join(' ') : '');
     const src = sh.matched ? 'Community sheet build' : sh.manual ? `Not in the community sheet: name given by the user${sh.why ? ' (' + sh.why + ')' : ''}` : 'Not in the community sheet: name from its mods';
     const rt = r && r.rate;
-    let capNote = '';
-    if (rt) {
-      r.mods.forEach((m) => { if (m.need) m.need.rate = rt; });
-      const t = rateText(rt);
-      capNote = `<p class="rate"><span${rt.mode === 'overcap' ? ' class="over"' : ''}>${esc(t.head)}</span> → <b>${esc(t.req)}</b> (${esc(t.sum)})` +
-        (t.short ? ' <b>short of the target even at the maximum</b>' : '') + '.</p>';
-    }
+    // no visible attack-speed note (user: too much text); the bean / shard tooltips keep the reasoning
+    const capNote = '';
+    if (rt) r.mods.forEach((m) => { if (m.need) m.need.rate = rt; });
     return `<article class="tower" id="tw-${t.id}">
       <div class="thead">
         ${slot(ico(tw && tw.icon, 44, '', tw ? tw.name : 'relic'))}
