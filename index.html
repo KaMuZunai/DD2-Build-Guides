@@ -462,7 +462,8 @@ aside.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
   // ---- render
   const heroes = data.heroes;
-  $('#meta').textContent = `${data.meta.heroes} heroes · ${data.meta.towerBuilds} tower setups over ${data.meta.towerSlots} slots · save v${data.meta.saveVersion}, game build ${data.meta.gameBuild}`;
+  $('#meta').textContent = `${data.meta.heroes} heroes · ${data.meta.towerBuilds} tower setups over ${data.meta.towerSlots} slots · ${data.meta.update || 'game build ' + data.meta.gameBuild}`;
+  $('#meta').title = `Game build ${data.meta.gameBuild}, save version ${data.meta.saveVersion}`;
   const classes = [...new Set(heroes.map((h) => h.class))];
   $('#cls').insertAdjacentHTML('beforeend', classes.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(''));
   // stat focus = the armor's secondary stat (Hero Damage / Ability Power / Hero Health)
